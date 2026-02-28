@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- 1. عنوان المتصفح -->
+    <title>ShiftTrack — Open Source Edition</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1E3A8A" id="themeColorMeta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ShiftTrack">
+    <meta name="description" content="Open Source Shift Attendance Management System - Offline Ready">
+    <script>
+    // Inline PWA Manifest
+    (function(){
+        try {
+            const m = {name:"ShiftTrack — Shift Management",short_name:"ShiftTrack",start_url:"./",display:"standalone",background_color:"#080E28",theme_color:"#1E3A8A",lang:"en",dir:"ltr",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231E3A8A'/%3E%3Ctext y='.9em' font-size='80' text-anchor='middle' x='50'%3E📋%3C/text%3E%3C/svg%3E",sizes:"any",type:"image/svg+xml"}]};
+            const b = new Blob([JSON.stringify(m)],{type:'application/json'});
+            const l = document.createElement('link'); l.rel='manifest'; l.href=URL.createObjectURL(b);
+            document.head.appendChild(l);
+        } catch(e){}
+    })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        dark: { bg: '#05091A', card: '#0C1535', text: '#E2E8F0', border: '#1E3A8A', input: '#0A1040' },
+                        accent: { cyan: '#38BDF8', violet: '#A78BFA', emerald:'#34D399' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Exo+2:ital,wght@0,300;0,400;0,600;0,800;0,900;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* ============================================
+           NEXUS COMMAND — Design System v1.0
+           ============================================ */
+        :root {
+            --bg-base:       #EFF4FF;
+            --bg-card:       #FFFFFF;
+            --bg-glass:      rgba(255,255,255,0.85);
+            --bg-toolbar:    #F0F6FF;
+            --bg-header:     linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #2563EB 100%);
+            --accent:        #2563EB;
+            --accent-glow:   rgba(37,99,235,0.35);
+            --accent2:       #7C3AED;
+            --text-primary:  #0F172A;
+            --text-secondary:#475569;
+            --text-muted:    #94A3B8;
+            --border:        rgba(37,99,235,0.18);
+            --shadow-card:   0 8px 32px rgba(37,99,235,0.12), 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-lg:     0 20px 60px rgba(37,99,235,0.2);
+            --radius:        14px;
+            --radius-sm:     8px;
+        }
+
+        .dark {
+            --bg-base:       #080E28;
+            --bg-card:       #0F1B40;
+            --bg-glass:      rgba(15,27,64,0.92);
+            --bg-toolbar:    #0B1432;
+            --bg-header:     linear-gradient(135deg, #080C2A 0%, #0C1445 50%, #0F1840 100%);
+            --accent:        #38BDF8;
+            --accent-glow:   rgba(56,189,248,0.35);
+            --accent2:       #A78BFA;
+            --text-primary:  #E2E8F0;
+            --text-secondary:#94A3B8;
+            --text-muted:    #5A6785;
+            --border:        rgba(56,189,248,0.2);
+            --shadow-card:   0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(56,189,248,0.12);
+            --shadow-lg:     0 24px 80px rgba(0,0,0,0.7);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-base); color: var(--text-primary); transition: background 0.4s ease, color 0.3s ease; min-height: 100vh; }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(ellipse 80% 50% at 10% 15%, rgba(37,99,235,0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 90% 80%, rgba(124,58,237,0.07) 0%, transparent 60%), var(--bg-base);
+            pointer-events: none;
+        }
+        html.dark body::before { background: radial-gradient(ellipse 80% 50% at 10% 15%, rgba(56,189,248,0.07) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 90% 80%, rgba(167,139,250,0.06) 0%, transparent 60%), var(--bg-base); }
+
+        h1, h2, h3, h4 { font-family: 'Cairo', sans-serif; font-weight: 700; }
+        .font-brand { font-family: 'Exo 2', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; opacity: 0.5; }
+        ::-webkit-scrollbar-thumb:hover { opacity: 1; }
+        .select-none { user-select: none; -webkit-user-select: none; }
+        .hidden { display: none !important; }
+
+        .overlay { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; align-items: center; background-color: rgba(5,9,26,0.96) ; backdrop-filter: blur(12px); }
+        .loader { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(56,189,248,0.15); border-top-color: var(--accent); animation: spin 0.8s linear infinite; box-shadow: 0 0 20px var(--accent-glow); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .modal-overlay { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: center; padding: 1rem; background-color: rgba(5,9,26,0.7) ; backdrop-filter: blur(8px); }
+
+        #loginOverlay { background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(37,99,235,0.12) 0%, transparent 55%), radial-gradient(ellipse 60% 40% at 0% 80%, rgba(124,58,237,0.08) 0%, transparent 60%), #EFF4FF !important; }
+        #loginOverlay::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(37,99,235,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.05) 1px, transparent 1px); background-size: 44px 44px; }
+        #loginOverlay > * { position: relative; z-index: 1; }
+        #loginOverlay > div:first-of-type { background-color: rgba(255,255,255,0.92) !important; border: 1px solid rgba(37,99,235,0.18) !important; border-radius: 24px !important; box-shadow: 0 0 0 1px rgba(37,99,235,0.07), 0 25px 70px rgba(37,99,235,0.15), inset 0 1px 0 rgba(255,255,255,1) !important; backdrop-filter: blur(24px); padding: 2.5rem !important; }
+
+        .dark #loginOverlay { background: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(56,189,248,0.18) 0%, transparent 55%), radial-gradient(ellipse 70% 50% at -10% 50%, rgba(124,58,237,0.12) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 110% 80%, rgba(56,189,248,0.1) 0%, transparent 60%), #05091A !important; }
+        .dark #loginOverlay::before { background-image: linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px); background-size: 44px 44px; }
+        .dark #loginOverlay > div:first-of-type { background-color: rgba(12,21,53,0.88) !important; border: 1px solid rgba(56,189,248,0.22) !important; box-shadow: 0 0 0 1px rgba(56,189,248,0.08), 0 25px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06) !important; }
+
+        .fixed-top-left { position: absolute; top: 1rem; left: 1rem !important; right: auto !important; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; background-color: rgba(37,99,235,0.1) !important; border: 1px solid rgba(37,99,235,0.25) !important; color: #2563EB !important; }
+        .fixed-top-left:hover { background-color: rgba(37,99,235,0.18) !important; box-shadow: 0 0 18px rgba(37,99,235,0.25) !important; transform: rotate(15deg) scale(1.1); }
+        .dark .fixed-top-left { background-color: rgba(56,189,248,0.1) !important; border-color: rgba(56,189,248,0.2) !important; color: #38BDF8 !important; }
+        .dark .fixed-top-left:hover { background-color: rgba(56,189,248,0.2) !important; box-shadow: 0 0 18px rgba(56,189,248,0.3) !important; }
+
+        #loginOverlay h2 { color: #1E3A8A !important; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.5px; }
+        .dark #loginOverlay h2 { color: #E2E8F0 !important; }
+        #loginOverlay p { color: #64748B !important; }
+        .dark #loginOverlay p { color: #94A3B8 !important; }
+
+        #loginOverlay .bg-blue-100 { background-color: rgba(37,99,235,0.1) !important; color: #2563EB !important; border-radius: 99px !important; font-weight: 700 !important; }
+        .dark #loginOverlay .bg-blue-100 { background-color: rgba(56,189,248,0.15) !important; color: #38BDF8 !important; }
+
+        #accessCode::-ms-reveal, #accessCode::-ms-clear, #accessCode::-webkit-contacts-auto-fill-button, #accessCode::-webkit-credentials-auto-fill-button { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+        #accessCode { border-radius: 10px !important; font-size: 1rem !important; letter-spacing: 0.3em !important; text-align: center !important; padding: 0.65rem 2.5rem !important; transition: all 0.3s ease !important; width: 100%; background-color: rgba(239,244,255,0.8) !important; border: 1px solid rgba(37,99,235,0.22) !important; color: #1E3A8A !important; caret-color: #2563EB; -webkit-appearance: none; appearance: none; }
+        #accessCode::placeholder { color: rgba(37,99,235,0.3) !important; letter-spacing: 0.1em; font-size: 0.85rem; }
+        #accessCode:focus { border-color: rgba(37,99,235,0.55) !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.1), 0 0 16px rgba(37,99,235,0.08) !important; outline: none !important; background: #fff !important; }
+        .dark #accessCode { background-color: rgba(5,9,26,0.65) !important; border-color: rgba(56,189,248,0.22) !important; color: #E2E8F0 !important; caret-color: #38BDF8; }
+        .dark #accessCode::placeholder { color: rgba(148,163,184,0.28) !important; }
+        .dark #accessCode:focus { border-color: rgba(56,189,248,0.5) !important; box-shadow: 0 0 0 3px rgba(56,189,248,0.12), 0 0 18px rgba(56,189,248,0.08) !important; background-color: rgba(5,9,26,0.85) !important; }
+
+        #togglePasswordBtn { position: absolute; right: 0.7rem; left: auto !important; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0.25rem 0.3rem; line-height: 1; border-radius: 6px; color: rgba(37,99,235,0.4); transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease; display: flex; align-items: center; justify-content: center; z-index: 5; }
+        #togglePasswordBtn:hover { color: #2563EB; background-color: rgba(37,99,235,0.08) ; transform: translateY(-50%) scale(1.12); }
+        .dark #togglePasswordBtn { color: rgba(56,189,248,0.38); }
+        .dark #togglePasswordBtn:hover { color: #38BDF8; background-color: rgba(56,189,248,0.1) ; }
+
+        #loginOverlay button[onclick="checkLogin()"] { border: none !important; border-radius: 12px !important; font-weight: 800 !important; font-size: 1rem !important; letter-spacing: 0.5px !important; color: white !important; padding: 0.85rem !important; transition: all 0.3s ease !important; position: relative !important; overflow: hidden !important; background: linear-gradient(135deg, #1D4ED8, #2563EB) !important; box-shadow: 0 4px 20px rgba(37,99,235,0.4) !important; }
+        .dark #loginOverlay button[onclick="checkLogin()"] { background: linear-gradient(135deg, #1D4ED8, #38BDF8) !important; box-shadow: 0 4px 20px rgba(56,189,248,0.35) !important; }
+        #loginOverlay button[onclick="checkLogin()"]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent); border-radius: inherit; }
+        #loginOverlay button[onclick="checkLogin()"]:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 28px rgba(37,99,235,0.5) !important; }
+        .dark #loginOverlay button[onclick="checkLogin()"]:hover { box-shadow: 0 8px 28px rgba(56,189,248,0.5) !important; }
+
+        #loginError { color: #DC2626 !important; font-weight: 700 !important; }
+        .dark #loginError { color: #F87171 !important; }
+
+        .logo-glow-container { position: relative; display: inline-block; border-radius: 20px; overflow: hidden; }
+        .logo-glow-container::after { content: ''; position: absolute; top: 0; left: -150%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent); transform: skewX(-25deg); animation: logo-shine-anim 4s infinite ease-in-out; pointer-events: none; z-index: 20; }
+        @keyframes logo-shine-anim { 0% { left: -150%; } 20% { left: 150%; } 100% { left: 150%; } }
+
+        #appContainer { background-color: var(--bg-card) !important; border: 1px solid var(--border) !important; border-radius: 20px !important; box-shadow: var(--shadow-card) !important; padding: 1.5rem !important; }
+        #appContainer > div:first-child { border-bottom: 1px solid var(--border) !important; padding-bottom: 1.25rem !important; margin-bottom: 1.25rem !important; }
+        #appContainer h1 { font-size: 1.5rem !important; font-weight: 900 !important; background: linear-gradient(135deg, #1D4ED8, #38BDF8) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; background-clip: text !important; letter-spacing: -0.5px; }
+        .dark #appContainer h1 { background: linear-gradient(135deg, #38BDF8, #A78BFA) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; background-clip: text !important; }
+        #shiftBadge { background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(167,139,250,0.1)) !important; border: 1px solid rgba(167,139,250,0.4) !important; color: #A78BFA !important; border-radius: 99px !important; font-weight: 700 !important; }
+        #connectionDot { box-shadow: 0 0 8px currentColor; }
+
+        button[onclick="toggleDarkMode()"] { background-color: rgba(37,99,235,0.1) !important; border: 1px solid rgba(37,99,235,0.25) !important; color: #2563EB !important; border-radius: 50% !important; transition: all 0.3s ease !important; }
+        button[onclick="toggleDarkMode()"]:hover { background-color: rgba(37,99,235,0.2) !important; box-shadow: 0 0 15px rgba(37,99,235,0.3) !important; transform: rotate(15deg) scale(1.1) !important; }
+        .dark button[onclick="toggleDarkMode()"] { background-color: rgba(56,189,248,0.1) !important; border-color: rgba(56,189,248,0.25) !important; color: #38BDF8 !important; }
+        .dark button[onclick="toggleDarkMode()"]:hover { box-shadow: 0 0 15px rgba(56,189,248,0.3) !important; }
+
+        #dataBtn { background: linear-gradient(135deg, #374151, #1F2937) !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 10px !important; font-weight: 700 !important; transition: all 0.3s ease !important; box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important; }
+        #dataBtn:hover { transform: translateY(-1px) !important; box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important; }
+        button[onclick="openReportModal()"] { background: linear-gradient(135deg, #4F46E5, #7C3AED) !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; box-shadow: 0 4px 15px rgba(124,58,237,0.35) !important; transition: all 0.3s ease !important; }
+        button[onclick="openReportModal()"]:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 25px rgba(124,58,237,0.5) !important; }
+        button[onclick="logout()"] { color: var(--text-muted) !important; font-weight: 600 !important; padding: 0.4rem 0.75rem !important; border-radius: 8px !important; border: 1px solid transparent !important; transition: all 0.2s ease !important; }
+        button[onclick="logout()"]:hover { color: #F87171 !important; background-color: rgba(248,113,113,0.1) !important; border-color: rgba(248,113,113,0.25) !important; }
+        button[onclick="openAddEmployeeModal()"] { background: linear-gradient(135deg, #059669, #10B981) !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; box-shadow: 0 4px 15px rgba(16,185,129,0.35) !important; transition: all 0.3s ease !important; }
+        button[onclick="openAddEmployeeModal()"]:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 25px rgba(16,185,129,0.5) !important; }
+
+        #appContainer > div:nth-child(2) { background-color: var(--bg-toolbar) !important; border: 1px solid var(--border) !important; border-radius: 14px !important; padding: 1rem !important; }
+        label { font-weight: 700 !important; color: var(--text-secondary) !important; text-transform: uppercase; letter-spacing: 0.4px; font-size: 0.65rem !important; }
+        input[type="date"], #shiftFilter, #viewerPermission { background-color: var(--bg-card) !important; border: 1px solid var(--border) !important; color: var(--text-primary) !important; border-radius: 10px !important; font-weight: 700 !important; font-family: 'Cairo', sans-serif !important; transition: all 0.2s ease !important; }
+        input[type="date"]:focus, #shiftFilter:focus, #viewerPermission:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; outline: none !important; }
+
+        #dayNameDisplay { background: linear-gradient(135deg, var(--accent), var(--accent2)) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; background-clip: text !important; font-size: 1.3rem !important; font-weight: 900 !important; }
+        #dateDisplay { color: var(--text-secondary) !important; font-weight: 600 !important; }
+
+        button[onclick="applyBulkAction('entry')"] { background: linear-gradient(135deg, #059669, #10B981) !important; border-radius: 8px 8px 0 0 !important; border: none !important; font-weight: 700 !important; box-shadow: none !important; transition: filter 0.2s ease !important; }
+        button[onclick="applyBulkAction('entry')"]:hover { filter: brightness(1.15) !important; }
+        button[onclick="applyBulkAction('exit')"] { background: linear-gradient(135deg, #1D4ED8, #38BDF8) !important; border-radius: 8px 8px 0 0 !important; border: none !important; font-weight: 700 !important; box-shadow: none !important; transition: filter 0.2s ease !important; }
+        button[onclick="applyBulkAction('exit')"]:hover { filter: brightness(1.15) !important; }
+        button[onclick="applyBulkAction('break')"] { background: linear-gradient(135deg, #D97706, #F59E0B) !important; border-radius: 8px 8px 0 0 !important; border: none !important; font-weight: 700 !important; box-shadow: none !important; transition: filter 0.2s ease !important; }
+        button[onclick="applyBulkAction('break')"]:hover { filter: brightness(1.12) !important; }
+
+        #bulkBreakInput { background-color: var(--bg-card) !important; border-top: none !important; font-weight: 700 !important; font-size: 0.9rem !important; border-color: rgba(245,158,11,0.4) !important; color: var(--text-primary) !important; }
+        #bulkEntryInput, #bulkExitInput { background-color: var(--bg-card) !important; border-top: none !important; font-weight: 700 !important; font-size: 0.9rem !important; }
+
+        #employeeStatsCard { background-color: var(--bg-card) !important; border: none !important; border-radius: 14px !important; box-shadow: var(--shadow-card) !important; border-left: 3px solid var(--accent2) !important; padding: 1.25rem !important; }
+        .dark #employeeStatsCard { border-left-color: #A78BFA !important; }
+
+        .table-container { overflow-x: auto; max-height: 70vh; border-radius: 14px !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow-card) !important; background-color: var(--bg-card) !important; }
+        thead th { position: sticky; top: 0; z-index: 10; background: linear-gradient(135deg, #0F2167 0%, #1E3A8A 50%, #1D4ED8 100%) !important; color: white !important; font-weight: 700 !important; font-size: 0.8rem !important; text-transform: uppercase; letter-spacing: 0.5px; padding: 0.85rem 0.75rem !important; border-bottom: 2px solid rgba(56,189,248,0.4) !important; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .dark thead th { background: linear-gradient(135deg, #05091A 0%, #0A1040 50%, #0C1535 100%) !important; border-bottom: 2px solid rgba(56,189,248,0.3) !important; }
+        tbody tr { transition: all 0.2s ease !important; border-bottom: 1px solid var(--border) !important; }
+        tbody tr:hover { background-color: rgba(37,99,235,0.05) !important; transform: none !important; }
+        .dark tbody tr:hover { background-color: rgba(56,189,248,0.04) !important; }
+        tbody td { padding: 0.6rem 0.75rem !important; color: var(--text-primary) !important; vertical-align: middle !important; }
+
+        .admin-name-actions { display: inline-flex; gap: 2px; pointer-events: none; vertical-align: middle; margin-inline-start: 4px; }
+        .group:hover .admin-name-actions { pointer-events: auto; }
+        .action-btn { background: none; border: none; cursor: pointer; font-size: 0.8rem; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #94A3B8; transition: background 0.15s, color 0.15s; padding: 0; }
+        .action-btn:hover { background-color: rgba(37,99,235,0.12) ; color: #2563EB; }
+        .dark .action-btn:hover { background-color: rgba(56,189,248,0.12) ; color: #38BDF8; }
+
+        .status-present  { background-color: rgba(16,185,129,0.08) !important; color: #059669 !important; }
+        .status-absent   { background-color: rgba(239,68,68,0.08) !important;  color: #DC2626 !important; }
+        .status-vacation { background-color: rgba(245,158,11,0.08) !important; color: #D97706 !important; }
+        .status-holiday  { background-color: rgba(139,92,246,0.08) !important; color: #7C3AED !important; }
+        .status-sunday   { background-color: rgba(6,182,212,0.08) !important;  color: #0891B2 !important; }
+        .dark .status-present  { background-color: rgba(16,185,129,0.12) !important; color: #34D399 !important; }
+        .dark .status-absent   { background-color: rgba(239,68,68,0.12) !important;  color: #F87171 !important; }
+        .dark .status-vacation { background-color: rgba(245,158,11,0.12) !important; color: #FBBF24 !important; }
+        .dark .status-holiday  { background-color: rgba(139,92,246,0.12) !important; color: #A78BFA !important; }
+        .dark .status-sunday   { background-color: rgba(6,182,212,0.12) !important;  color: #67E8F9 !important; }
+
+        td select, td input[type="tel"], td input[type="number"], td input[type="text"] { background-color: rgba(37,99,235,0.05) !important; border: 1px solid rgba(37,99,235,0.15) !important; border-radius: 8px !important; color: var(--text-primary) !important; font-family: 'Cairo', sans-serif !important; font-weight: 600 !important; font-size: 0.82rem !important; transition: all 0.2s ease !important; padding: 0.4rem 0.5rem !important; text-align: center; }
+        td select:focus, td input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent-glow) !important; outline: none !important; background-color: var(--bg-card) !important; }
+        .dark td select, .dark td input[type="tel"], .dark td input[type="number"], .dark td input[type="text"] { background-color: rgba(56,189,248,0.05) !important; border-color: rgba(56,189,248,0.12) !important; }
+        input:disabled, select:disabled { background-color: rgba(148,163,184,0.07) !important; cursor: default !important; color: var(--text-primary) !important; border-color: rgba(148,163,184,0.15) !important; opacity: 1 !important; -webkit-text-fill-color: var(--text-primary) !important; font-weight: 700 !important; }
+        .dark input:disabled, .dark select:disabled { background-color: rgba(255,255,255,0.03) !important; color: #94A3B8 !important; -webkit-text-fill-color: #94A3B8 !important; border-color: rgba(255,255,255,0.06) !important; }
+
+        td[data-label-type="name"] { font-weight: 800 !important; font-size: 0.9rem !important; }
+        td.delete-col button { color: #F87171 !important; font-size: 1.2rem !important; width: 28px; height: 28px; border-radius: 6px !important; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease !important; }
+        td.delete-col button:hover { background-color: rgba(248,113,113,0.15) !important; color: #EF4444 !important; }
+
+        .draggable-row { cursor: grab; }
+        .draggable-row.dragging { opacity: 0.5 !important; background-color: rgba(37,99,235,0.1) !important; box-shadow: 0 8px 30px rgba(37,99,235,0.2) !important; }
+        .dark .draggable-row.dragging { background-color: rgba(56,189,248,0.08) !important; }
+        .drag-handle { cursor: grab; color: var(--text-muted) !important; font-size: 1.1rem !important; margin-left: 0.5rem !important; opacity: 0.5; transition: all 0.2s ease; }
+        .drag-handle:hover { color: var(--accent) !important; opacity: 1 !important; }
+        .drag-over { border-top: 2px solid var(--accent) !important; }
+
+        .modal-overlay > div { background-color: var(--bg-card) !important; border: 1px solid var(--border) !important; border-radius: 20px !important; box-shadow: var(--shadow-lg) !important; }
+        #newEmployeeName, #newEmployeeShift { background-color: var(--bg-base) !important; border: 1px solid var(--border) !important; color: var(--text-primary) !important; border-radius: 10px !important; font-family: 'Cairo', sans-serif !important; font-weight: 600 !important; transition: all 0.2s ease !important; }
+        #newEmployeeName:focus, #newEmployeeShift:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; outline: none !important; }
+        button[onclick="saveEmployeeToMasterList()"] { background: linear-gradient(135deg, #1D4ED8, #38BDF8) !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; box-shadow: 0 4px 15px rgba(56,189,248,0.3) !important; transition: all 0.3s ease !important; }
+
+        @media (max-width: 768px) {
+            .table-container, .overflow-auto { background: transparent; box-shadow: none; overflow: visible !important; max-height: none !important; border: none; }
+            table, thead, tbody, th, td, tr { display: block; width: 100%; }
+            thead { display: none; }
+            tr { background-color: var(--bg-card) !important; margin-bottom: 1rem !important; border-radius: 14px !important; box-shadow: var(--shadow-card) !important; padding: 0 !important; border: 1px solid var(--border) !important; overflow: hidden !important; }
+            td { padding: 0.75rem 1rem !important; border-bottom: 1px solid var(--border) !important; display: flex !important; justify-content: space-between !important; align-items: center !important; text-align: start !important; min-height: 50px !important; }
+            td::before { content: attr(data-label); font-weight: 700 !important; color: var(--text-muted) !important; font-size: 0.75rem !important; flex-basis: 40%; text-align: start; text-transform: uppercase; letter-spacing: 0.5px; }
+            td[data-label-type="name"] { background: linear-gradient(135deg, rgba(37,99,235,0.08), var(--bg-card)) !important; padding: 1rem 3.5rem !important; position: relative !important; justify-content: center !important; text-align: center !important; color: var(--accent) !important; font-size: 1rem !important; font-weight: 900 !important; border-bottom: 2px solid var(--border) !important; border-top: 3px solid var(--accent) !important; }
+            .dark td[data-label-type="name"] { background: linear-gradient(135deg, rgba(56,189,248,0.1), var(--bg-card)) !important; color: #38BDF8 !important; border-top-color: #38BDF8 !important; }
+            td[data-label-type="name"]::before { display: none !important; }
+            td[data-label-type="index"] { display: none !important; }
+            td[data-label-type="name"] .admin-name-actions { position: absolute !important; left: 0.6rem !important; right: 0.6rem !important; top: 50% !important; transform: translateY(-50%) !important; display: flex !important; justify-content: space-between !important; pointer-events: auto !important; opacity: 1 !important; margin: 0 !important; }
+            td input, td select { width: 55% !important; padding: 0.5rem !important; font-size: 16px !important; touch-action: manipulation !important; }
+            td.delete-col { background-color: rgba(248,113,113,0.06) !important; justify-content: center !important; padding: 0.75rem !important; }
+            td.delete-col button { width: 100% !important; }
+            td.delete-col::before { display: none !important; }
+        }
+
+        #toastContainer { position: fixed; top: 1.25rem; left: 1.25rem; z-index: 99999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; max-width: 380px; }
+        [dir="rtl"] #toastContainer { left: auto; right: 1.25rem; }
+        .toast-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1.1rem; border-radius: 14px; font-weight: 700; font-size: 0.875rem; font-family: 'Cairo', sans-serif; min-width: 260px; max-width: 380px; backdrop-filter: blur(16px); pointer-events: auto; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.1); animation: toastSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; border: 1px solid rgba(255,255,255,0.15); }
+        .toast-item.toast-removing { animation: toastSlideOut 0.35s cubic-bezier(0.4,0,1,1) forwards; }
+        .toast-item::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; width: 100%; transform-origin: left; animation: toastProgress var(--toast-duration, 3.5s) linear forwards; border-radius: 0 0 14px 14px; }
+        [dir="rtl"] .toast-item::after { transform-origin: right; }
+        @keyframes toastSlideIn { from { opacity: 0; transform: translateX(-32px) scale(0.94); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        [dir="rtl"] @keyframes toastSlideIn { from { opacity: 0; transform: translateX(32px) scale(0.94); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes toastSlideOut { from { opacity: 1; transform: translateX(0) scale(1); max-height: 80px; margin-bottom: 0; } to { opacity: 0; transform: translateX(-32px) scale(0.94); max-height: 0; margin-bottom: -0.6rem; padding: 0; } }
+        @keyframes toastProgress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        .toast-success { background: linear-gradient(135deg, rgba(5,150,105,0.95), rgba(16,185,129,0.92)); color: #fff; }
+        .toast-error { background: linear-gradient(135deg, rgba(185,28,28,0.96), rgba(239,68,68,0.92)); color: #fff; }
+        .toast-warning { background: linear-gradient(135deg, rgba(180,83,9,0.96), rgba(245,158,11,0.92)); color: #fff; }
+        .toast-info { background: linear-gradient(135deg, rgba(3,105,161,0.96), rgba(56,189,248,0.92)); color: #fff; }
+
+        .swap-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.7rem 0.4rem 0.6rem; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; user-select: none; width: auto; background: rgba(239,244,255,0.8); border: 1px solid rgba(37,99,235,0.18); }
+        .dark .swap-btn { background: rgba(255,255,255,0.04); border: 1px solid rgba(56,189,248,0.16); }
+        .swap-flags { position: relative; width: 28px; height: 28px; flex-shrink: 0; }
+        .swap-flag { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; position: absolute; top: 0; left: 0; transition: all 0.4s; }
+        .swap-flag.show { opacity: 1; transform: scale(1) rotate(0deg); }
+        .swap-flag.hide { opacity: 0; transform: scale(0.4) rotate(-90deg); }
+        .swap-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+        .swap-current { font-size: 0.78rem; font-weight: 800; line-height: 1; }
+        .swap-next { font-size: 0.58rem; font-weight: 600; line-height: 1; letter-spacing: 0.2px; }
+        .swap-icon { width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; flex-shrink: 0; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+        html:not(.dark) .swap-icon { background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2); color: #2563EB; }
+        html.dark .swap-icon { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.2); color: #38BDF8; }
+        .swap-btn:hover .swap-icon { transform: rotate(180deg); }
+
+        #umOverlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:50; padding:1rem; }
+        .um-box { background:var(--bg-card,#fff); border:1px solid var(--border,#e2e8f0); border-radius:20px; width:min(600px,96vw); max-height:90vh; overflow-y:auto; box-shadow:0 25px 60px rgba(0,0,0,0.3); }
+        .um-hd { background:linear-gradient(135deg,#0F2167,#1E3A8A,#312E81); border-radius:16px 16px 0 0; padding:1.1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; }
+        .um-card { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:.85rem 1rem; display:flex; align-items:center; gap:.85rem; transition:all .2s; }
+        .dark .um-card { background:#1a2744; border-color:#334155; }
+        .um-av { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+        .um-badge { display:inline-flex; align-items:center; border-radius:99px; padding:.15rem .55rem; font-size:.65rem; font-weight:800; }
+        .ub-admin  { background:rgba(239,68,68,.15); color:#EF4444; border:1px solid rgba(239,68,68,.3); }
+        .ub-shift  { background:rgba(56,189,248,.15); color:#38BDF8; border:1px solid rgba(56,189,248,.3); }
+        .ub-viewer { background:rgba(245,158,11,.15); color:#F59E0B; border:1px solid rgba(245,158,11,.3); }
+        .um-inp { width:100%; background:#fff; border:1px solid #CBD5E1; border-radius:8px; padding:.5rem .75rem; font-size:.84rem; font-weight:600; font-family:'Cairo',sans-serif; outline:none; }
+        .dark .um-inp { background:#0F172A; border-color:#334155; color:#F1F5F9; }
+        .um-sel { width:100%; background:#fff; border:1px solid #CBD5E1; border-radius:8px; padding:.5rem .75rem; font-size:.84rem; font-weight:700; font-family:'Cairo',sans-serif; outline:none; }
+        .dark .um-sel { background:#0F172A; border-color:#334155; color:#F1F5F9; }
+        .um-lbl { font-size:.67rem; font-weight:800; text-transform:uppercase; color:#64748B; margin-bottom:3px; display:block; }
+        .um-act { background:none; border:1px solid #E2E8F0; border-radius:7px; padding:.28rem .6rem; font-size:.7rem; font-weight:700; cursor:pointer; color:#64748B; transition:all .2s; display:flex; align-items:center; gap:3px; }
+        .dark .um-act { border-color:#334155; color:#94A3B8; }
+        .um-pwd { position:relative; }
+        .um-eye { position:absolute; left:.6rem; top:50%; transform:translateY(-50%); background:none; border:none; color:#94A3B8; cursor:pointer; padding:2px; }
+    </style>
+</head>
+<body class="text-gray-800 dark:text-gray-100 transition-colors duration-300" style="padding: 1rem 1.25rem; min-height: 100vh;">
+
+    <div id="loadingScreen" class="overlay hidden" style="z-index: 60;">
+        <div class="flex flex-col items-center gap-4">
+            <div class="loader"></div>
+            <p class="font-bold text-sm tracking-widest" style="color: #38BDF8; font-family:'Exo 2',sans-serif; text-transform:uppercase; letter-spacing:3px;" id="loadingText" data-i18n="loading_processing">Processing...</p>
+        </div>
+    </div>
+
+    <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+    <div id="loginOverlay" class="overlay flex-col gap-10" style="overflow:hidden;">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl max-w-sm w-full text-center relative border border-gray-200 dark:border-gray-700">
+            <button onclick="toggleDarkMode()" class="fixed-top-left w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition shadow-[0_0_15px_rgba(100,116,139,0.5)] dark:shadow-[0_0_15px_rgba(250,204,21,0.6)] hover:bg-gray-200 dark:hover:bg-gray-600 z-10">
+                <i class="theme-toggle-icon fa-solid fa-moon"></i>
+            </button>
+
+            <div class="swap-btn mb-6" onclick="toggleLanguageSwitch()" id="langSwapBtn">
+                <div class="swap-flags" dir="ltr">
+                    <img src="https://flagcdn.com/w80/gb.png" class="swap-flag show" id="swap-flag-show" alt="current lang flag">
+                    <img src="https://flagcdn.com/w80/sy.png" class="swap-flag hide" id="swap-flag-hide" alt="next lang flag">
+                </div>
+                <div class="swap-text" id="swap-text">
+                    <span class="swap-current" id="swap-current-lang">English</span>
+                    <span class="swap-next" id="swap-next-lang">← انتقل إلى العربية</span>
+                </div>
+                <div class="swap-icon">⇄</div>
+            </div>
+
+            <div class="flex justify-center mb-4">
+                <div class="logo-glow-container">
+                    <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg relative z-10">
+                        <rect width="96" height="96" rx="22" fill="url(#grad)"/>
+                        <defs>
+                            <linearGradient id="grad" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1E3A8A"/>
+                                <stop offset="100%" stop-color="#2563EB"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="18" y="26" width="60" height="52" rx="8" fill="white" fill-opacity="0.15"/>
+                        <rect x="18" y="26" width="60" height="52" rx="8" stroke="white" stroke-opacity="0.4" stroke-width="2"/>
+                        <rect x="18" y="26" width="60" height="18" rx="8" fill="white" fill-opacity="0.2"/>
+                        <rect x="34" y="18" width="6" height="14" rx="3" fill="white" fill-opacity="0.8"/>
+                        <rect x="56" y="18" width="6" height="14" rx="3" fill="white" fill-opacity="0.8"/>
+                        <path d="M36 54 L44 62 L62 44" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2" data-i18n="login_title">Sign In</h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-6 text-sm">Offline Local Edition <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">V1.0</span></p>
+            
+            <div class="relative w-full mb-4">
+                <input type="password" id="accessCode" inputmode="numeric" pattern="[0-9]*" class="w-full border rounded-lg text-center tracking-widest outline-none transition-colors" placeholder="Code">
+                <button type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()">
+                    <i id="eyeIcon" class="fa-solid fa-eye-slash" style="font-size:1rem;"></i>
+                </button>
+            </div>
+            <button onclick="checkLogin()" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition mb-4 shadow-lg" data-i18n="login_btn">
+                <i id="loginBtnIcon" class="fa-solid fa-arrow-right-to-bracket me-1.5"></i>
+                <span id="loginBtnText">دخول</span>
+            </button>
+            
+            <p id="loginError" class="text-red-500 text-sm mt-2 hidden" data-i18n="msg_wrong_code">رمز خاطئ</p>
+        </div>
+
+        <div class="flex flex-col items-center gap-3">
+            <div id="defaultCodesBox" class="bg-white/85 dark:bg-gray-800 border border-blue-200 dark:border-gray-700 rounded-xl p-3 text-sm text-gray-600 dark:text-gray-400 backdrop-blur max-w-xs w-full shadow text-center">
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <i class="fa-solid fa-circle-info text-blue-500"></i>
+                    <strong class="text-blue-900 dark:text-blue-400 text-xs">Default Local Codes:</strong>
+                </div>
+                <div class="text-xs text-left px-4" dir="ltr">
+                    Admin: <b>1234</b> | Shift B: <b>2222</b> | Viewer: <b>1111</b>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals (Transfer, Add Employee, Data Manager, Reports) -->
+    <div id="transferShiftOverlay" class="modal-overlay hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl max-w-sm w-full border dark:border-gray-700">
+            <h3 class="text-xl font-bold mb-1"><span data-i18n="transfer_shift_title">نقل الوردية</span></h3>
+            <input type="hidden" id="transferEmpId">
+            <p id="transferEmpNameDisplay" class="text-sm text-gray-500 mb-5 border-b pb-3"></p>
+            <div class="mb-5">
+                <label class="text-xs font-bold block mb-2" data-i18n="transfer_shift_label">الوردية الجديدة</label>
+                <select id="transferShiftSelect" class="w-full p-3 border rounded-lg">
+                    <option value="shift_A" data-i18n="val_shift_a">الوردية A</option>
+                    <option value="shift_B" data-i18n="val_shift_b">الوردية B</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="executeTransferShift()" class="flex-1 bg-indigo-600 text-white font-bold py-2 rounded-lg" data-i18n="transfer_shift_confirm">تأكيد</button>
+                <button onclick="toggleModal('transferShiftOverlay', false)" class="flex-1 bg-gray-200 text-gray-700 font-bold py-2 rounded-lg" data-i18n="transfer_shift_cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addEmployeeOverlay" class="modal-overlay hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl max-w-sm w-full border dark:border-gray-700">
+            <h3 class="text-xl font-bold mb-4" id="empModalTitle" data-i18n="add_emp_title">إضافة موظف</h3>
+            <input type="hidden" id="editEmployeeId">
+            <input type="text" id="newEmployeeName" class="w-full p-3 border rounded-lg mb-4" placeholder="الاسم" data-i18n-ph="ph_employee_name">
+            <div class="mb-4">
+                <label class="text-xs font-bold block mb-1" data-i18n="lbl_shift">الوردية</label>
+                <select id="newEmployeeShift" class="w-full p-2 border rounded-lg">
+                    <option value="shift_A" data-i18n="val_shift_a">الوردية A</option>
+                    <option value="shift_B" data-i18n="val_shift_b">الوردية B</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="saveEmployeeToMasterList()" class="flex-1 bg-blue-600 text-white font-bold py-2 rounded-lg" data-i18n="save">حفظ</button>
+                <button onclick="toggleModal('addEmployeeOverlay', false)" class="flex-1 bg-gray-200 text-gray-700 font-bold py-2 rounded-lg" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dataManagerOverlay" class="modal-overlay hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl max-w-md w-full border dark:border-gray-700">
+            <h3 class="text-xl font-bold mb-4"><span data-i18n="data_management">إدارة البيانات المحلية</span></h3>
+            <div class="grid grid-cols-2 gap-2 mb-6">
+                <button onclick="viewLoginLogs()" class="bg-teal-600 text-white font-bold py-3 rounded flex justify-center items-center gap-2"><span data-i18n="btn_login_log">سجل الدخول</span></button>
+                <button onclick="openRecycleBin()" class="bg-red-600 text-white font-bold py-3 rounded flex justify-center items-center gap-2"><span data-i18n="btn_recycle_bin">المحذوفات</span></button>
+            </div>
+            <div class="space-y-3">
+                <button onclick="exportBackup()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded flex justify-center items-center gap-2"><span data-i18n="btn_backup_download">تحميل نسخة احتياطية (JSON)</span></button>
+                <div class="relative">
+                    <input type="file" id="restoreFile" class="hidden" onchange="restoreBackup(this)">
+                    <button onclick="document.getElementById('restoreFile').click()" class="w-full bg-gray-600 text-white font-bold py-3 rounded flex justify-center items-center gap-2"><span data-i18n="btn_restore_upload">استعادة نسخة محفوظة</span></button>
+                </div>
+            </div>
+            <button onclick="toggleModal('dataManagerOverlay', false)" class="w-full mt-4 text-gray-500 py-2 rounded" data-i18n="close">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="recycleBinOverlay" class="modal-overlay hidden" style="align-items: flex-start; padding-top: 2rem;">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-lg flex flex-col max-h-[85vh] border dark:border-gray-700 overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-xl font-bold" data-i18n="recycle_bin_title">الموظفون المحذوفون</h3>
+                <button onclick="toggleModal('recycleBinOverlay', false)" class="text-gray-500 px-3 py-1 rounded" data-i18n="close">إغلاق</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 relative bg-gray-50 dark:bg-gray-900/50">
+                <div id="recycleBinList" class="space-y-2"></div>
+                <div id="emptyRecycleBin" class="hidden text-center p-8 text-gray-400" data-i18n="no_deleted_emp">لا يوجد موظفين محذوفين.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginLogOverlay" class="modal-overlay hidden" style="align-items: flex-start; padding-top: 2rem;">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[85vh] border dark:border-gray-700 overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-xl font-bold" data-i18n="log_modal_title">سجل دخول المستخدمين</h3>
+                <div class="flex gap-2">
+                    <button onclick="clearLoginLogs()" class="text-red-500 px-3 py-1 rounded hidden" id="btnClearLog" title="Clear Logs"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="toggleModal('loginLogOverlay', false)" class="text-gray-500 px-3 py-1 rounded" data-i18n="close">إغلاق</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-2 relative bg-gray-50 dark:bg-gray-900/50">
+                <table class="w-full text-start text-sm border-collapse bg-white dark:bg-gray-800 shadow-sm rounded-lg">
+                    <thead class="bg-teal-100 dark:bg-teal-900 sticky top-0 z-10">
+                        <tr>
+                            <th class="p-3 border text-start" data-i18n="th_role">الرتبة</th>
+                            <th class="p-3 border text-center ltr" data-i18n="th_time">الوقت والتاريخ</th>
+                            <th class="p-3 border text-center" data-i18n="th_device">الجهاز</th>
+                            <th class="p-3 border text-start" data-i18n="th_browser">المتصفح</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loginLogTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="monthlyReportOverlay" class="modal-overlay hidden" style="align-items: flex-start; padding-top: 2rem;">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-5xl flex flex-col max-h-[90vh] md:h-[90vh] border dark:border-gray-700">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-xl font-bold" data-i18n="reports_title">التقارير</h3>
+                <button onclick="toggleModal('monthlyReportOverlay', false)" class="text-red-500 px-3 py-1 rounded" data-i18n="close">إغلاق</button>
+            </div>
+            <div class="flex flex-wrap gap-3 p-4 bg-gray-50 dark:bg-gray-900 border-b items-center">
+                <div class="flex items-center gap-2">
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold" data-i18n="lbl_year">السنة</label>
+                        <input type="number" id="repYearInput" class="p-2 border rounded w-24 text-center font-bold">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold" data-i18n="lbl_month">الشهر</label>
+                        <select id="repMonthSelect" onchange="generateReport('monthly')" class="p-2 border rounded w-28 font-bold">
+                            <option value="01">01</option> <option value="02">02</option> <option value="03">03</option>
+                            <option value="04">04</option> <option value="05">05</option> <option value="06">06</option>
+                            <option value="07">07</option> <option value="08">08</option> <option value="09">09</option>
+                            <option value="10">10</option> <option value="11">11</option> <option value="12">12</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2 flex-grow justify-end">
+                    <button onclick="generateReport('monthly')" class="bg-blue-600 text-white px-3 py-2 rounded text-sm font-bold" data-i18n="btn_monthly_report">شهري</button>
+                    <button onclick="generateReport('annual')" class="bg-indigo-600 text-white px-3 py-2 rounded text-sm font-bold" data-i18n="btn_annual_report">سنوي</button>
+                    <button onclick="exportReportToCSV()" class="bg-green-600 text-white px-3 py-2 rounded text-sm font-bold" data-i18n="export_excel">Excel</button>
+                </div>
+            </div>
+            <div id="reportTitleDisplay" class="text-center font-bold text-lg py-2 border-b bg-blue-50 dark:bg-blue-900/20"></div>
+            <div class="flex-1 overflow-auto p-2 relative bg-gray-50 dark:bg-gray-900/50">
+                <table class="w-full text-start text-sm border-collapse bg-white dark:bg-gray-800 shadow-sm rounded-lg">
+                    <thead class="bg-blue-100 dark:bg-gray-700 sticky top-0 z-10">
+                        <tr>
+                            <th class="p-3 border text-start" data-i18n="th_name">الموظف</th>
+                            <th class="p-3 border text-center" data-i18n="th_present">حضور</th>
+                            <th class="p-3 border text-center" data-i18n="th_absent">غياب</th>
+                            <th class="p-3 border text-center" data-i18n="th_vacation">إجازة</th>
+                            <th class="p-3 border text-center text-purple-700 dark:text-purple-300" data-i18n="th_holiday">رسمية</th>
+                            <th class="p-3 border text-center text-cyan-700 dark:text-cyan-300" data-i18n="th_sunday">الأحد</th>
+                            <th class="p-3 border text-center" data-i18n="th_total_overtime">إضافي</th>
+                            <th class="p-3 border text-center text-red-600" data-i18n="th_total_delay">تأخير</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP AREA -->
+    <div id="appContainer" class="max-w-7xl mx-auto rounded-xl hidden h-full md:h-auto min-h-screen md:min-h-0 flex flex-col" style="margin-top:1.5rem; margin-bottom:1.5rem;">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6 border-b pb-4 gap-4">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <span data-i18n="app_title">سجل الورديات</span>
+                    <span id="shiftBadge" class="hidden text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full" data-i18n="badge_shift_b">الوردية B</span>
+                </h1>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="connectionDot" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <p id="connectionText" class="text-green-600 text-xs font-bold" data-i18n="status_online">Local Mode Ready</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                 <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-gray-100 text-gray-600 shadow-sm"><i class="theme-toggle-icon fa-solid fa-moon"></i></button>
+                 <button id="dataBtn" onclick="toggleModal('dataManagerOverlay', true)" class="hidden bg-gray-700 text-white px-3 py-2 rounded shadow flex items-center gap-2 text-sm">
+                    <span>💾</span> <span class="hidden md:inline" data-i18n="data_btn">بيانات</span>
+                </button>
+                <button id="userMgmtBtn" onclick="openUserMgmt()" class="hidden text-white px-3 py-2 rounded shadow flex items-center gap-2 text-sm bg-blue-600">
+                    <i class="fa-solid fa-shield-halved"></i><span class="hidden md:inline" data-i18n="um_btn">المستخدمون</span>
+                </button>
+                 <button onclick="openReportModal()" class="bg-indigo-600 text-white px-4 py-2 rounded shadow flex items-center gap-2 text-sm"><span data-i18n="reports_title">التقارير</span></button>
+                <button onclick="logout()" class="text-gray-500 hover:text-red-600 text-sm underline px-2" data-i18n="logout">خروج</button>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-between items-end md:items-center mb-4 gap-4 bg-blue-50 dark:bg-gray-900 p-4 rounded-lg border border-blue-100 dark:border-gray-700">
+            <div class="flex flex-wrap gap-4 items-end w-full md:w-auto">
+                <div class="flex flex-col gap-1">
+                    <label class="text-xs font-bold text-blue-800 dark:text-blue-300" data-i18n="shift_date">تاريخ الوردية:</label>
+                    <div class="relative flex items-center">
+                        <input type="date" id="currentDateInput" onchange="changeDate()" class="p-2 pl-8 border rounded-lg text-lg font-bold w-48">
+                    </div>
+                </div>
+                
+                <div id="shiftSelectorContainer" class="flex flex-col gap-1 hidden">
+                    <label class="text-xs font-bold text-blue-800 dark:text-blue-300" data-i18n="lbl_shift">الوردية (تصفية):</label>
+                    <select id="shiftFilter" onchange="applyShiftFilter()" class="p-2 border rounded-lg font-bold bg-white dark:bg-gray-700">
+                        <option value="all" data-i18n="val_all_shifts">الكل</option>
+                        <option value="shift_A" data-i18n="val_shift_a">الوردية A</option>
+                        <option value="shift_B" data-i18n="val_shift_b">الوردية B</option>
+                    </select>
+                </div>
+
+                <div id="adminViewerControl" class="flex flex-col gap-1 hidden">
+                    <label class="text-xs font-bold text-purple-800 dark:text-purple-300" data-i18n="lbl_viewer_control">عرض المحاسب:</label>
+                    <select id="viewerPermission" onchange="updateViewerPermission(this.value)" class="p-2 border rounded-lg font-bold bg-white dark:bg-gray-700 text-purple-700">
+                        <option value="all" data-i18n="val_all_shifts">الكل</option>
+                        <option value="shift_A" data-i18n="val_shift_a">الوردية A</option>
+                        <option value="shift_B" data-i18n="val_shift_b">الوردية B</option>
+                    </select>
+                </div>
+                
+                <div id="bulkControls" class="flex flex-wrap gap-2 items-end hidden">
+                    <div class="flex flex-col items-center">
+                        <button onclick="applyBulkAction('entry')" class="bg-green-600 text-white px-3 py-1 rounded-t text-xs font-bold w-full" data-i18n="bulk_entry">دخول جماعي</button>
+                        <input type="tel" inputmode="numeric" id="bulkEntryInput" placeholder="--:--" class="p-1 border rounded-b w-full text-center text-sm ltr" onchange="validateBulkInput(this)">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <button onclick="applyBulkAction('exit')" class="bg-blue-600 text-white px-3 py-1 rounded-t text-xs font-bold w-full" data-i18n="bulk_exit">خروج جماعي</button>
+                        <input type="tel" inputmode="numeric" id="bulkExitInput" placeholder="--:--" class="p-1 border rounded-b w-full text-center text-sm ltr" onchange="validateBulkInput(this)">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <button onclick="applyBulkAction('break')" class="bg-orange-500 text-white px-3 py-1 rounded-t text-xs font-bold w-full" data-i18n="bulk_break">استراحة جماعية</button>
+                        <input type="number" step="0.5" min="0" value="1" id="bulkBreakInput" placeholder="1" class="p-1 border rounded-b w-full text-center text-sm font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <div id="dayInfo" class="text-center hidden md:block">
+                <span id="dayNameDisplay" class="text-xl font-bold block">--</span>
+                <span id="dateDisplay" class="text-sm">--</span>
+            </div>
+
+            <div id="adminControls" class="flex gap-2 hidden">
+                <button onclick="openAddEmployeeModal()" class="bg-green-600 text-white px-3 py-2 rounded shadow text-sm font-bold"><span data-i18n="new_employee">+ موظف</span></button>
+            </div>
+        </div>
+
+        <div id="employeeStatsCard" class="hidden mb-4 bg-white dark:bg-gray-700 border-r-4 shadow-lg p-5 rounded-lg border border-gray-100"></div>
+
+        <div class="table-container border bg-white dark:bg-gray-800 relative flex-grow">
+            <table class="w-full text-start border-collapse md:min-w-[1000px]">
+                <thead>
+                    <tr>
+                        <th class="p-3 w-12 bg-blue-900 text-center">#</th>
+                        <th class="p-3 w-48 bg-blue-900 text-start" data-i18n="th_name">اسم الموظف</th>
+                        <th class="p-3 w-32 bg-blue-900 text-center" data-i18n="th_status">الحالة</th>
+                        <th class="p-3 w-28 bg-blue-900 text-center" data-i18n="th_entry">دخول</th>
+                        <th class="p-3 w-28 bg-blue-900 text-center" data-i18n="th_exit">خروج</th>
+                        <th class="p-3 w-24 bg-blue-900 text-center" data-i18n="th_break">استراحة</th>
+                        <th class="p-3 w-24 bg-blue-900 text-red-200 text-center" data-i18n="th_delay">تأخير</th>
+                        <th class="p-3 w-24 bg-blue-900 text-center" data-i18n="th_overtime">إضافي</th>
+                        <th class="p-3 bg-blue-900 text-center" data-i18n="th_notes">ملاحظات</th>
+                        <th class="p-3 w-16 bg-blue-900 text-center delete-col" data-i18n="th_delete">حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="dailyTableBody" class="text-gray-700 dark:text-gray-300 text-sm font-medium"></tbody>
+            </table>
+            <div id="emptyState" class="hidden text-center p-8 text-gray-400" data-i18n="no_data">لا يوجد موظفين.</div>
+        </div>
+    </div>
+
+    <!-- USER MANAGEMENT MODAL -->
+    <div id="umOverlay" class="hidden">
+        <div class="um-box">
+            <div class="um-hd">
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                    <div style="background:rgba(255,255,255,.15);border-radius:9px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-shield-halved" style="color:white;font-size:1rem;"></i></div>
+                    <div><div style="font-weight:900;font-size:.95rem;color:white;" data-i18n="um_title">إدارة المستخدمين</div><div style="font-size:.68rem;color:rgba(255,255,255,.55);" data-i18n="um_subtitle">تحكم كامل في الصلاحيات والرموز</div></div>
+                </div>
+                <button onclick="document.getElementById('umOverlay').classList.add('hidden')" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:white;border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;">×</button>
+            </div>
+            <div style="padding:1.1rem;display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;color:#64748B;margin-bottom:.6rem;"><i class="fa-solid fa-users"></i> <span data-i18n="um_current">المستخدمون الحاليون</span></div>
+                    <div id="umList" style="display:flex;flex-direction:column;gap:.5rem;"></div>
+                </div>
+                <div style="height:1px;background:#E2E8F0;"></div>
+                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:1rem;" class="dark:bg-gray-800 dark:border-gray-700">
+                    <div style="font-size:.66rem;font-weight:800;text-transform:uppercase;color:#3B82F6;margin-bottom:.85rem;"><i class="fa-solid fa-user-plus"></i> <span data-i18n="um_add">إضافة مستخدم</span></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem;">
+                        <div><label class="um-lbl" data-i18n="um_lbl_name">الاسم</label><input type="text" id="umName" class="um-inp"></div>
+                        <div>
+                            <label class="um-lbl" data-i18n="um_lbl_code">رمز الدخول</label>
+                            <div class="um-pwd"><input type="password" id="umCode" class="um-inp" style="padding-left:2rem!important;"><button type="button" class="um-eye" onclick="umTogglePwd('umCode',this)"><i class="fa-solid fa-eye"></i></button></div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.85rem;">
+                        <div>
+                            <label class="um-lbl" data-i18n="um_lbl_role">الصلاحية</label>
+                            <select id="umRole" class="um-sel" onchange="umRoleChange()">
+                                <option value="admin" data-i18n="um_role_admin">👑 مدير عام</option>
+                                <option value="shift_manager" selected data-i18n="um_role_shift">🔧 مدير وردية</option>
+                                <option value="viewer" data-i18n="um_role_viewer">👁️ مشاهد</option>
+                            </select>
+                        </div>
+                        <div id="umShiftWrap"><label class="um-lbl" data-i18n="um_lbl_shift">الوردية</label><select id="umShift" class="um-sel"><option value="shift_A">Shift A</option><option value="shift_B">Shift B</option></select></div>
+                    </div>
+                    <button onclick="umAddUser()" style="width:100%;background:linear-gradient(135deg,#059669,#10B981);border:none;border-radius:9px;color:white;font-weight:800;font-size:.85rem;padding:.65rem;cursor:pointer;"><i class="fa-solid fa-user-plus"></i> <span data-i18n="um_btn_add">إضافة</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: LOCAL STORAGE OFFLINE DATABASE -->
+    <script>
+        // Translations
+        const translations = {
+            ar: {
+                app_title: "سجل الورديات", login_title: "تسجيل الدخول", login_btn: "دخول",
+                status_online: "متصل محلياً وجاهز", reports_title: "التقارير", logout: "خروج",
+                shift_date: "تاريخ الوردية:", new_employee: "+ موظف", viewer_mode: "وضع المشاهدة",
+                add_emp_title: "إضافة / تعديل موظف", save: "حفظ", cancel: "إلغاء",
+                monthly_report: "التقرير الشهري", annual_report: "التقرير السنوي",
+                btn_monthly_report: "شهري", btn_annual_report: "سنوي", lbl_year: "السنة", lbl_month: "الشهر",
+                close: "إغلاق", export_excel: "تصدير Excel", th_name: "الاسم", th_status: "الحالة",
+                th_entry: "دخول", th_exit: "خروج", th_break: "استراحة", th_delay: "تأخير",
+                th_overtime: "إضافي", th_notes: "ملاحظات", th_delete: "حذف", no_data: "لا يوجد بيانات",
+                val_present: "حضور", val_absent: "غياب", val_vacation: "إجازة", val_holiday: "عطلة", val_sunday: "أحد", val_choose: "--",
+                th_present: "حضور", th_absent: "غياب", th_vacation: "إجازة", th_holiday: "عطلة", th_sunday: "أحد", th_total_overtime: "إضافي", th_total_delay: "تأخير",
+                sum_title: "ملخص", sum_emp: "لـ", sum_days: "يوم", sum_hrs: "س",
+                day_sunday: "الأحد", day_monday: "الإثنين", day_tuesday: "الثلاثاء", day_wednesday: "الأربعاء", day_thursday: "الخميس", day_friday: "الجمعة", day_saturday: "السبت",
+                lbl_shift: "الوردية", val_all_shifts: "الكل", val_shift_a: "الوردية A", val_shift_b: "الوردية B",
+                data_btn: "بيانات", data_management: "إدارة البيانات المحلية",
+                btn_backup_download: "تحميل نسخة احتياطية (JSON)", btn_restore_upload: "استعادة نسخة محفوظة",
+                loading_processing: "جاري المعالجة...", msg_wrong_code: "رمز خاطئ", msg_confirm_restore: "تحذير: ستُستبدل البيانات الحالية. هل أنت متأكد؟",
+                msg_confirm_delete: "هل أنت متأكد من حذف الموظف؟", badge_shift_b: "الوردية B",
+                ph_employee_name: "الاسم", bulk_entry: "دخول جماعي", bulk_exit: "خروج جماعي", bulk_break: "استراحة",
+                lbl_viewer_control: "عرض المحاسب", transfer_shift_title: "نقل الوردية", transfer_shift_label: "الوردية الجديدة",
+                transfer_shift_confirm: "تأكيد النقل", transfer_shift_cancel: "إلغاء", btn_edit_name: "تعديل", btn_transfer_shift: "نقل",
+                btn_login_log: "سجل الدخول", log_modal_title: "سجل الدخول", th_time: "الوقت", th_role: "الرتبة", th_device: "الجهاز", th_browser: "المتصفح",
+                btn_recycle_bin: "المحذوفات", recycle_bin_title: "المحذوفات", btn_restore: "استعادة", no_deleted_emp: "لا يوجد محذوفات",
+                um_btn: "المستخدمون", um_title: "إدارة المستخدمين", um_subtitle: "إدارة الرموز", um_current: "الحاليون", um_add: "إضافة",
+                um_lbl_name: "الاسم", um_lbl_code: "الرمز", um_lbl_role: "الصلاحية", um_role_admin: "مدير عام", um_role_shift: "مدير وردية", um_role_viewer: "مشاهد",
+                um_lbl_shift: "الوردية", um_btn_add: "إضافة", um_no_users: "لا يوجد مستخدمون", um_disabled: "معطل", um_new_code: "الرمز الجديد", um_save: "حفظ",
+                um_confirm_del: "تأكيد حذف المستخدم:"
+            },
+            tr: {
+                app_title: "Vardiya Sistemi", login_title: "Giriş", login_btn: "Giriş",
+                status_online: "Yerel Mod Hazır", reports_title: "Raporlar", logout: "Çıkış",
+                shift_date: "Tarih:", new_employee: "+ Personel", viewer_mode: "İzleme",
+                add_emp_title: "Personel Ekle/Düzenle", save: "Kaydet", cancel: "İptal",
+                monthly_report: "Aylık Rapor", annual_report: "Yıllık Rapor",
+                btn_monthly_report: "Aylık", btn_annual_report: "Yıllık", lbl_year: "Yıl", lbl_month: "Ay",
+                close: "Kapat", export_excel: "Excel", th_name: "Personel", th_status: "Durum",
+                th_entry: "Giriş", th_exit: "Çıkış", th_break: "Mola", th_delay: "Gecikme",
+                th_overtime: "Mesai", th_notes: "Not", th_delete: "Sil", no_data: "Kayıt yok.",
+                val_present: "Mevcut", val_absent: "Yok", val_vacation: "İzinli", val_holiday: "R.Tatil", val_sunday: "Pazar", val_choose: "--",
+                th_present: "Geldi", th_absent: "Gelmedi", th_vacation: "İzin", th_holiday: "R.Tatil", th_sunday: "Pazar", th_total_overtime: "Mesai", th_total_delay: "Gecikme",
+                sum_title: "Özet", sum_emp: "Personel:", sum_days: "Gün", sum_hrs: "S",
+                day_sunday: "Pazar", day_monday: "Pazartesi", day_tuesday: "Salı", day_wednesday: "Çarşamba", day_thursday: "Perşembe", day_friday: "Cuma", day_saturday: "Cumartesi",
+                lbl_shift: "Vardiya", val_all_shifts: "Tümü", val_shift_a: "Vardiya A", val_shift_b: "Vardiya B",
+                data_btn: "Veri", data_management: "Yerel Veri Yönetimi",
+                btn_backup_download: "Yedek İndir (JSON)", btn_restore_upload: "Yedeği Geri Yükle",
+                loading_processing: "İşleniyor...", msg_wrong_code: "Hatalı Kod", msg_confirm_restore: "Uyarı: Veriler silinecek. Emin misiniz?",
+                msg_confirm_delete: "Silmek istediğinize emin misiniz?", badge_shift_b: "Vardiya B",
+                ph_employee_name: "Ad Soyad", bulk_entry: "Toplu Giriş", bulk_exit: "Toplu Çıkış", bulk_break: "Toplu Mola",
+                lbl_viewer_control: "Muhasebe Görünümü", transfer_shift_title: "Vardiya Transferi", transfer_shift_label: "Yeni Vardiya",
+                transfer_shift_confirm: "Onayla", transfer_shift_cancel: "İptal", btn_edit_name: "Düzenle", btn_transfer_shift: "Transfer",
+                btn_login_log: "Giriş Kaydı", log_modal_title: "Giriş Kayıtları", th_time: "Saat", th_role: "Rol", th_device: "Cihaz", th_browser: "Tarayıcı",
+                btn_recycle_bin: "Çöp Kutusu", recycle_bin_title: "Çöp Kutusu", btn_restore: "Geri Yükle", no_deleted_emp: "Boş",
+                um_btn: "Kullanıcılar", um_title: "Kullanıcı Yönetimi", um_subtitle: "Kodları yönet", um_current: "Mevcut", um_add: "Kullanıcı Ekle",
+                um_lbl_name: "İsim", um_lbl_code: "Kod", um_lbl_role: "Yetki", um_role_admin: "Yönetici", um_role_shift: "Müdür", um_role_viewer: "İzleyici",
+                um_lbl_shift: "Vardiya", um_btn_add: "Ekle", um_no_users: "Kullanıcı yok", um_disabled: "Devre dışı", um_new_code: "Yeni Kod", um_save: "Kaydet",
+                um_confirm_del: "Kullanıcıyı sil:"
+            },
+            en: {
+                app_title: "Shift Register", login_title: "Sign In", login_btn: "Login",
+                status_online: "Local Mode Ready", reports_title: "Reports", logout: "Logout",
+                shift_date: "Date:", new_employee: "+ Employee", viewer_mode: "View Mode",
+                add_emp_title: "Add / Edit", save: "Save", cancel: "Cancel",
+                monthly_report: "Monthly", annual_report: "Annual",
+                btn_monthly_report: "Monthly", btn_annual_report: "Annual", lbl_year: "Year", lbl_month: "Month",
+                close: "Close", export_excel: "Export", th_name: "Name", th_status: "Status",
+                th_entry: "Entry", th_exit: "Exit", th_break: "Break", th_delay: "Delay",
+                th_overtime: "OT", th_notes: "Notes", th_delete: "Del", no_data: "No Data",
+                val_present: "Present", val_absent: "Absent", val_vacation: "Vacation", val_holiday: "Holiday", val_sunday: "Sunday", val_choose: "--",
+                th_present: "Present", th_absent: "Absent", th_vacation: "Vacation", th_holiday: "Holiday", th_sunday: "Sunday", th_total_overtime: "OT", th_total_delay: "Delay",
+                sum_title: "Summary", sum_emp: "For", sum_days: "days", sum_hrs: "h",
+                day_sunday: "Sunday", day_monday: "Monday", day_tuesday: "Tuesday", day_wednesday: "Wednesday", day_thursday: "Thursday", day_friday: "Friday", day_saturday: "Saturday",
+                lbl_shift: "Shift", val_all_shifts: "All", val_shift_a: "Shift A", val_shift_b: "Shift B",
+                data_btn: "Data", data_management: "Local Data Manager",
+                btn_backup_download: "Download Backup (JSON)", btn_restore_upload: "Restore Backup",
+                loading_processing: "Processing...", msg_wrong_code: "Wrong code", msg_confirm_restore: "Warning: Current data will be replaced. Are you sure?",
+                msg_confirm_delete: "Confirm delete?", badge_shift_b: "Shift B",
+                ph_employee_name: "Name", bulk_entry: "Bulk Entry", bulk_exit: "Bulk Exit", bulk_break: "Bulk Break",
+                lbl_viewer_control: "Viewer Control", transfer_shift_title: "Transfer Shift", transfer_shift_label: "New Shift",
+                transfer_shift_confirm: "Confirm", transfer_shift_cancel: "Cancel", btn_edit_name: "Edit", btn_transfer_shift: "Transfer",
+                btn_login_log: "Access Log", log_modal_title: "Logs", th_time: "Time", th_role: "Role", th_device: "Device", th_browser: "Browser",
+                btn_recycle_bin: "Recycle Bin", recycle_bin_title: "Recycle Bin", btn_restore: "Restore", no_deleted_emp: "Empty",
+                um_btn: "Users", um_title: "User Management", um_subtitle: "Manage codes", um_current: "Current", um_add: "Add User",
+                um_lbl_name: "Name", um_lbl_code: "Code", um_lbl_role: "Role", um_role_admin: "Admin", um_role_shift: "Manager", um_role_viewer: "Viewer",
+                um_lbl_shift: "Shift", um_btn_add: "Add", um_no_users: "No users", um_disabled: "Disabled", um_new_code: "New Code", um_save: "Save",
+                um_confirm_del: "Delete User:"
+            }
+        };
+
+        const browserLang = navigator.language || navigator.userLanguage || 'en';
+        let currentLang = browserLang.startsWith('ar') ? 'ar' : browserLang.startsWith('tr') ? 'tr' : 'en';
+        const LANG_CYCLE = ['en', 'ar', 'tr'];
+
+        const SWAP_DATA = {
+            ar: { flagSrc: 'https://flagcdn.com/w80/sy.png', flagPos: 'center', currentName: 'العربية', nextHint: '← Türkçeye geç' },
+            tr: { flagSrc: 'https://flagcdn.com/w80/tr.png', flagPos: '25% center', currentName: 'Türkçe', nextHint: '← Switch to English' },
+            en: { flagSrc: 'https://flagcdn.com/w80/gb.png', flagPos: 'center', currentName: 'English', nextHint: '← انتقل إلى العربية' }
+        };
+
+        function t(key) { return translations[currentLang][key] || key; }
+
+        // Local Storage DB Abstraction (Replaces Firebase entirely)
+        const StorageDB = {
+            get(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch(e) { return def; } },
+            set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+        };
+
+        const DEFAULT_USERS = {
+            'u_admin': { hash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', role: 'admin', shift: 'all', label: 'Admin', active: true },
+            'u_shift': { hash: 'edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9', role: 'shift_manager', shift: 'shift_B', label: 'Shift B Manager', active: true },
+            'u_view':  { hash: '0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c', role: 'viewer', shift: 'all', label: 'Viewer', active: true }
+        };
+
+        // Application State loaded from LocalStorage
+        let localUsers = StorageDB.get('st_users', DEFAULT_USERS);
+        let masterEmployees = StorageDB.get('st_employees', {});
+        let localRecords = StorageDB.get('st_records', {}); // stores months data: { "2024_02": { empId: { date: {} } } }
+        let localLogs = StorageDB.get('st_logs', []);
+        let globalSettings = StorageDB.get('st_settings', { viewerPermission: 'all' });
+
+        let userRole = '';
+        let currentUserShift = 'all'; 
+        let currentSelectedShift = 'all'; 
+        let currentMonthData = {}; 
+        let loadedYearMonth = ''; 
+
+        // SHA-256: works on file://, http, and https
+        async function sha256(message) {
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const buf = new TextEncoder().encode(message);
+                    const hb  = await window.crypto.subtle.digest('SHA-256', buf);
+                    return Array.from(new Uint8Array(hb)).map(b => b.toString(16).padStart(2,'0')).join('');
+                } catch(e) { /* fallthrough on file:// */ }
+            }
+            return _sha256Pure(message);
+        }
+        function _sha256Pure(str) {
+            function rr(v,a){return(v>>>a)|(v<<(32-a));}
+            const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+            let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+            const by=new TextEncoder().encode(str); const l=by.length*8; let msg=[...by,0x80];
+            while(msg.length%64!==56) msg.push(0);
+            for(let i=7;i>=0;i--) msg.push((l/Math.pow(2,i*8))&0xff);
+            for(let c=0;c<msg.length;c+=64){
+                const w=[];
+                for(let i=0;i<16;i++) w[i]=(msg[c+i*4]<<24)|(msg[c+i*4+1]<<16)|(msg[c+i*4+2]<<8)|msg[c+i*4+3];
+                for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3);const s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+                let[a,b,c2,d,e,f,g,hh]=h;
+                for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25);const ch=(e&f)^(~e&g);const t1=(hh+S1+ch+K[i]+w[i])|0;const S0=rr(a,2)^rr(a,13)^rr(a,22);const maj=(a&b)^(a&c2)^(b&c2);const t2=(S0+maj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b;b=a;a=(t1+t2)|0;}
+                h=[(h[0]+a)|0,(h[1]+b)|0,(h[2]+c2)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0];
+            }
+            return h.map(v=>('00000000'+(v>>>0).toString(16)).slice(-8)).join('');
+        }
+
+        // Language toggle
+        window.changeLanguage = function(lang) {
+            currentLang = lang; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            const showFlag = document.getElementById('swap-flag-show');
+            const hideFlag = document.getElementById('swap-flag-hide');
+            const currLabel = document.getElementById('swap-current-lang');
+            const nextLabel = document.getElementById('swap-next-lang');
+            const cycleIdx = LANG_CYCLE.indexOf(lang);
+            const nextLang = LANG_CYCLE[(cycleIdx + 1) % LANG_CYCLE.length];
+
+            if (showFlag && hideFlag) {
+                showFlag.classList.add('hide'); showFlag.classList.remove('show');
+                setTimeout(() => {
+                    showFlag.src = SWAP_DATA[lang].flagSrc; showFlag.style.objectPosition = SWAP_DATA[lang].flagPos;
+                    hideFlag.src = SWAP_DATA[nextLang].flagSrc; hideFlag.style.objectPosition = SWAP_DATA[nextLang].flagPos;
+                    showFlag.classList.remove('hide'); showFlag.classList.add('show');
+                }, 180);
+            }
+            if (currLabel) currLabel.textContent = SWAP_DATA[lang].currentName;
+            if (nextLabel) nextLabel.textContent = SWAP_DATA[lang].nextHint;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => el.innerText = t(el.getAttribute('data-i18n')));
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-ph')));
+            renderDailyTable();
+        };
+
+        window.toggleLanguageSwitch = function() {
+            const cycleIdx = LANG_CYCLE.indexOf(currentLang);
+            const nextLang = LANG_CYCLE[(cycleIdx + 1) % LANG_CYCLE.length];
+            changeLanguage(nextLang);
+        };
+
+        window.togglePasswordVisibility = function() {
+            const input = document.getElementById('accessCode'), icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') { input.type = 'text'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+            else { input.type = 'password'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+        };
+
+        window.toggleDarkMode = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('st_theme', isDark ? 'dark' : 'light');
+            document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
+                icon.className = isDark ? 'fa-solid fa-sun theme-toggle-icon' : 'fa-solid fa-moon theme-toggle-icon';
+            });
+        };
+        // Restore saved theme immediately
+        (function(){
+            if (localStorage.getItem('st_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                // icons not yet rendered; they will be set by changeLanguage on DOMContentLoaded
+            }
+        })();
+
+        // LOGIN SYSTEM (No Firebase)
+        window.checkLogin = async function() {
+            const code = document.getElementById('accessCode').value;
+            const hashedCode = await sha256(code);
+            let matched = null;
+
+            // 1. Try localUsers (from localStorage)
+            for (const uid in localUsers) {
+                if (localUsers[uid].active && localUsers[uid].hash === hashedCode) { matched = localUsers[uid]; break; }
+            }
+            // 2. Always fallback to DEFAULT_USERS (protects against localStorage corruption)
+            if (!matched) {
+                for (const uid in DEFAULT_USERS) {
+                    if (DEFAULT_USERS[uid].active && DEFAULT_USERS[uid].hash === hashedCode) { matched = DEFAULT_USERS[uid]; break; }
+                }
+            }
+
+            if (!matched) { document.getElementById('loginError').classList.remove('hidden'); return; }
+            document.getElementById('loginError').classList.add('hidden');
+
+            const role = matched.role, shift = matched.shift || 'all';
+            document.getElementById('shiftSelectorContainer').classList.add('hidden');
+            document.getElementById('dataBtn').classList.add('hidden');
+            document.getElementById('shiftBadge').classList.add('hidden');
+            document.getElementById('bulkControls').classList.add('hidden');
+            document.getElementById('adminViewerControl').classList.add('hidden');
+
+            if (role === 'admin') {
+                userRole = 'admin'; currentUserShift = 'all';
+                document.getElementById('shiftSelectorContainer').classList.remove('hidden');
+                document.getElementById('adminViewerControl').classList.remove('hidden');
+                document.getElementById('dataBtn').classList.remove('hidden');
+                document.getElementById('bulkControls').classList.remove('hidden');
+                document.getElementById('btnClearLog').classList.remove('hidden');
+                document.getElementById('adminControls').classList.remove('hidden');
+                document.getElementById('userMgmtBtn').classList.remove('hidden');
+                document.getElementById('viewerPermission').value = globalSettings.viewerPermission || 'all';
+            } else if (role === 'shift_manager') {
+                userRole = 'shift_b_manager'; currentUserShift = shift;
+                document.getElementById('shiftBadge').classList.remove('hidden');
+                document.getElementById('shiftBadge').innerText = shift === 'shift_B' ? t('badge_shift_b') : 'Shift A';
+                document.getElementById('bulkControls').classList.remove('hidden');
+            } else if (role === 'viewer') {
+                userRole = 'viewer'; currentUserShift = 'all';
+                document.getElementById('adminControls').classList.remove('hidden');
+                document.getElementById('adminControls').innerHTML = `<div class="bg-orange-100 text-orange-800 px-3 py-2 rounded font-bold text-sm" data-i18n="viewer_mode">${t('viewer_mode')}</div>`;
+                applyViewerPermission();
+            }
+
+            logAccess(matched.label || role);
+            
+            const today = new Date();
+            document.getElementById('currentDateInput').value = today.toISOString().split('T')[0];
+            changeDate();
+
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+        };
+
+        function applyViewerPermission() {
+            const perm = globalSettings.viewerPermission || 'all';
+            if (perm === 'all') {
+                document.getElementById('shiftSelectorContainer').classList.remove('hidden');
+                currentSelectedShift = document.getElementById('shiftFilter').value || 'all';
+            } else {
+                document.getElementById('shiftSelectorContainer').classList.add('hidden');
+                currentSelectedShift = perm;
+            }
+        }
+
+        window.updateViewerPermission = function(val) {
+            globalSettings.viewerPermission = val;
+            StorageDB.set('st_settings', globalSettings);
+        };
+
+        function logAccess(role) {
+            const entry = { role: role, time: new Date().toLocaleString('en-GB'), device: /Mobile/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop', browser: 'Web', agent: navigator.userAgent };
+            localLogs.unshift(entry);
+            if(localLogs.length > 20) localLogs = localLogs.slice(0, 20);
+            StorageDB.set('st_logs', localLogs);
+        }
+
+        window.viewLoginLogs = function() {
+            const tbody = document.getElementById('loginLogTableBody'); tbody.innerHTML = '';
+            toggleModal('loginLogOverlay', true);
+            if(!localLogs.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4">No logs.</td></tr>'; return; }
+            localLogs.forEach(log => {
+                tbody.innerHTML += `<tr><td class="p-3 border">${log.role}</td><td class="p-3 border text-center">${log.time}</td><td class="p-3 border text-center">${log.device}</td><td class="p-3 border text-xs">${log.browser}</td></tr>`;
+            });
+        };
+
+        window.clearLoginLogs = function() {
+            if(confirm("Clear logs?")) { localLogs = []; StorageDB.set('st_logs', []); viewLoginLogs(); }
+        };
+
+        window.logout = function() { location.reload(); };
+
+        window.adjustDate = function(delta) {
+            const inp = document.getElementById('currentDateInput');
+            const d = new Date(inp.value || new Date().toISOString().split('T')[0]);
+            d.setDate(d.getDate() + delta);
+            inp.value = d.toISOString().split('T')[0];
+            changeDate();
+        };
+
+        window.changeDate = function() {
+            const dateStr = document.getElementById('currentDateInput').value; if(!dateStr) return;
+            const d = new Date(dateStr);
+            const daysKey = ['day_sunday', 'day_monday', 'day_tuesday', 'day_wednesday', 'day_thursday', 'day_friday', 'day_saturday'];
+            document.getElementById('dayNameDisplay').innerText = t(daysKey[d.getDay()]);
+            document.getElementById('dateDisplay').innerText = dateStr;
+
+            const ym = `${dateStr.split('-')[0]}_${dateStr.split('-')[1]}`;
+            currentMonthData = localRecords[ym] || {};
+            loadedYearMonth = ym;
+            renderDailyTable();
+        };
+
+        window.applyShiftFilter = function() { currentSelectedShift = document.getElementById('shiftFilter').value; renderDailyTable(); };
+
+        function escapeHtml(text) { return (text||"").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+        window.renderDailyTable = function() {
+            const tbody = document.getElementById('dailyTableBody'); tbody.innerHTML = '';
+            const dateStr = document.getElementById('currentDateInput').value; if (!dateStr) return;
+            const selectedDate = new Date(dateStr);
+
+            let emps = Object.entries(masterEmployees).map(([id, d]) => ({ id, ...d }));
+            emps = emps.filter(e => {
+                if (e.deleted && e.deletedAt && selectedDate > new Date(new Date(e.deletedAt).getFullYear(), new Date(e.deletedAt).getMonth() + 1, 0)) return false;
+                if (userRole === 'shift_b_manager' && e.shift !== 'shift_B') return false;
+                if ((userRole === 'admin' || userRole === 'viewer') && currentSelectedShift !== 'all' && e.shift !== currentSelectedShift) return false;
+                return true;
+            }).sort((a,b) => (a.order||999) - (b.order||999) || a.name.localeCompare(b.name));
+
+            if (!emps.length) { document.getElementById('emptyState').classList.remove('hidden'); return; }
+            document.getElementById('emptyState').classList.add('hidden');
+
+            emps.forEach((emp, index) => {
+                const dayData = (currentMonthData[emp.id] || {})[dateStr] || {};
+                const isViewer = userRole === 'viewer';
+                const isFrozen = emp.deleted || !dayData.status || !['present','holiday','sunday'].includes(dayData.status);
+                const dis = isViewer || isFrozen ? 'disabled' : '';
+                const mainDis = isViewer || emp.deleted ? 'disabled' : '';
+
+                const tr = document.createElement('tr');
+                tr.className = `border-b ${emp.deleted ? 'bg-gray-100 opacity-75' : 'hover:bg-blue-50 dark:hover:bg-gray-700'}`;
+                if(dayData.status === 'absent') tr.classList.add('bg-red-50');
+                if(dayData.status === 'present') tr.classList.add('bg-green-50');
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center" data-label="#">${index + 1}</td>
+                    <td class="p-3 font-bold cursor-pointer group" onclick="showEmployeeSummary('${emp.id}')" data-label="${t('th_name')}">
+                        ${emp.deleted ? `<del class="text-red-500">${escapeHtml(emp.name)}</del>` : escapeHtml(emp.name)}
+                        ${userRole==='admin' && !emp.deleted ? `<span class="opacity-0 group-hover:opacity-100 ml-2"><button onclick="event.stopPropagation(); openEditEmployeeModal('${emp.id}')">✎</button></span>` : ''}
+                    </td>
+                    <td class="p-3"><select onchange="saveData('${emp.id}','${dateStr}','status',this.value)" ${mainDis} class="w-full p-2 border rounded text-sm text-center">
+                        <option value="">--</option><option value="present" ${dayData.status==='present'?'selected':''}>${t('val_present')}</option><option value="absent" ${dayData.status==='absent'?'selected':''}>${t('val_absent')}</option><option value="vacation" ${dayData.status==='vacation'?'selected':''}>${t('val_vacation')}</option><option value="holiday" ${dayData.status==='holiday'?'selected':''}>${t('val_holiday')}</option><option value="sunday" ${dayData.status==='sunday'?'selected':''}>${t('val_sunday')}</option>
+                    </select></td>
+                    <td class="p-3"><input type="text" value="${dayData.entry||''}" placeholder="--:--" onchange="saveData('${emp.id}','${dateStr}','entry',this.value)" ${dis} class="w-full p-2 border rounded text-center text-sm"></td>
+                    <td class="p-3"><input type="text" value="${dayData.exit||''}" placeholder="--:--" onchange="saveData('${emp.id}','${dateStr}','exit',this.value)" ${dis} class="w-full p-2 border rounded text-center text-sm"></td>
+                    <td class="p-3"><select onchange="saveData('${emp.id}','${dateStr}','breakDuration',this.value)" ${dis} class="w-full p-2 border rounded text-center text-sm">
+                        <option value="0" ${dayData.breakDuration==='0'?'selected':''}>0</option><option value="0.5" ${dayData.breakDuration==='0.5'?'selected':''}>0.5</option><option value="1" ${dayData.breakDuration==='1'?'selected':''}>1</option>
+                    </select></td>
+                    <td class="p-3"><input type="number" step="0.5" max="0" value="${dayData.shortage||''}" onchange="if(this.value>0)this.value=-this.value; saveData('${emp.id}','${dateStr}','shortage',this.value)" ${dis} class="w-full p-2 border rounded text-center text-red-500"></td>
+                    <td class="p-3"><input type="number" step="0.5" value="${dayData.overtime||''}" onchange="saveData('${emp.id}','${dateStr}','overtime',this.value)" ${dis} class="w-full p-2 border rounded text-center"></td>
+                    <td class="p-3"><input type="text" value="${escapeHtml(dayData.notes)}" onchange="saveData('${emp.id}','${dateStr}','notes',this.value)" ${mainDis} class="w-full p-2 border rounded text-red-500 font-bold"></td>
+                    ${userRole === 'admin' ? `<td class="p-3 text-center"><button onclick="deleteEmployee('${emp.id}')" class="text-red-500 font-bold px-2">${emp.deleted ? '⟳' : '×'}</button></td>` : '<td></td>'}
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        window.saveData = function(empId, date, field, value) {
+            if(userRole === 'viewer') return;
+            if(!currentMonthData[empId]) currentMonthData[empId] = {};
+            if(!currentMonthData[empId][date]) currentMonthData[empId][date] = { status:'', entry:'', exit:'', breakDuration:'0', shortage:'', overtime:'', notes:'' };
+            
+            currentMonthData[empId][date][field] = value;
+            if(field === 'status' && ['absent','vacation',''].includes(value)) {
+                currentMonthData[empId][date].entry = ''; currentMonthData[empId][date].exit = ''; currentMonthData[empId][date].breakDuration = '0';
+            }
+            if(field === 'status' && value === 'present') currentMonthData[empId][date].breakDuration = '0.5';
+
+            localRecords[loadedYearMonth] = currentMonthData;
+            StorageDB.set('st_records', localRecords);
+            
+            showToast(t('save') + " ✓", "success", 1500);
+            renderDailyTable();
+        };
+
+        window.validateBulkInput = function(inp) {
+            let v = inp.value.replace(/[^0-9]/g, '');
+            if (v.length >= 3) v = v.slice(0,2) + ':' + v.slice(2,4);
+            inp.value = v;
+        };
+
+        // Bulk Actions
+        window.applyBulkAction = function(type) {
+            const time = document.getElementById(type === 'entry' ? 'bulkEntryInput' : type === 'exit' ? 'bulkExitInput' : 'bulkBreakInput').value;
+            if(type !== 'break' && !time) return;
+            const dateStr = document.getElementById('currentDateInput').value;
+            let count = 0;
+
+            Object.entries(masterEmployees).forEach(([id, emp]) => {
+                if(emp.deleted) return;
+                if (userRole === 'shift_b_manager' && emp.shift !== 'shift_B') return;
+                if (userRole === 'admin' && currentSelectedShift !== 'all' && emp.shift !== currentSelectedShift) return;
+
+                if(!currentMonthData[id]) currentMonthData[id] = {};
+                if(!currentMonthData[id][dateStr]) currentMonthData[id][dateStr] = {};
+                const rec = currentMonthData[id][dateStr];
+
+                if(type === 'break' && ['present','holiday','sunday'].includes(rec.status)) {
+                    rec.breakDuration = time || '1'; count++;
+                } else if (type !== 'break' && !['absent','vacation'].includes(rec.status)) {
+                    if(!['holiday','sunday'].includes(rec.status)) rec.status = 'present';
+                    if(type === 'entry') { rec.entry = time; if(rec.status==='present') rec.breakDuration='0.5'; }
+                    if(type === 'exit') rec.exit = time;
+                    count++;
+                }
+            });
+
+            if(count > 0) {
+                localRecords[loadedYearMonth] = currentMonthData;
+                StorageDB.set('st_records', localRecords);
+                renderDailyTable();
+                showToast("Bulk applied ✓", "success");
+            }
+        };
+
+        // Add/Edit/Delete Employee
+        window.openTransferModal = function(empId) {
+            const emp = masterEmployees[empId]; if (!emp) return;
+            document.getElementById('transferEmpId').value = empId;
+            const nameEl = document.getElementById('transferEmpNameDisplay');
+            if (nameEl) nameEl.innerText = emp.name;
+            document.getElementById('transferShiftSelect').value = emp.shift || 'shift_A';
+            toggleModal('transferShiftOverlay', true);
+        };
+
+        window.executeTransferShift = function() {
+            const empId    = document.getElementById('transferEmpId').value;
+            const newShift = document.getElementById('transferShiftSelect').value;
+            if (!empId || !masterEmployees[empId]) return;
+            masterEmployees[empId].shift = newShift;
+            StorageDB.set('st_employees', masterEmployees);
+            toggleModal('transferShiftOverlay', false);
+            renderDailyTable();
+            showToast(t('transfer_shift_title') + ' ✓', 'success');
+        };
+
+        window.openAddEmployeeModal = function() { document.getElementById('editEmployeeId').value=''; document.getElementById('newEmployeeName').value=''; toggleModal('addEmployeeOverlay', true); };
+        window.openEditEmployeeModal = function(id) { const e = masterEmployees[id]; if(!e) return; document.getElementById('editEmployeeId').value=id; document.getElementById('newEmployeeName').value=e.name; document.getElementById('newEmployeeShift').value=e.shift; toggleModal('addEmployeeOverlay', true); };
+        
+        window.saveEmployeeToMasterList = function() {
+            const id = document.getElementById('editEmployeeId').value || ('emp_' + Date.now());
+            const name = document.getElementById('newEmployeeName').value.trim();
+            const shift = document.getElementById('newEmployeeShift').value;
+            if(!name) return;
+            
+            masterEmployees[id] = { ...masterEmployees[id], name, shift, order: masterEmployees[id]?.order || Object.keys(masterEmployees).length + 1 };
+            StorageDB.set('st_employees', masterEmployees);
+            toggleModal('addEmployeeOverlay', false);
+            renderDailyTable();
+            showToast("Employee saved ✓", "success");
+        };
+
+        window.deleteEmployee = function(id) {
+            if(masterEmployees[id].deleted) {
+                if(confirm(t('btn_restore') + "?")) { masterEmployees[id].deleted = false; masterEmployees[id].deletedAt = null; }
+            } else {
+                if(confirm(t('msg_confirm_delete'))) { masterEmployees[id].deleted = true; masterEmployees[id].deletedAt = new Date().toISOString(); }
+            }
+            StorageDB.set('st_employees', masterEmployees);
+            renderDailyTable();
+            if(document.getElementById('recycleBinOverlay').classList.contains('hidden')===false) openRecycleBin();
+        };
+
+        window.openRecycleBin = function() {
+            toggleModal('dataManagerOverlay', false); toggleModal('recycleBinOverlay', true);
+            const list = document.getElementById('recycleBinList'); list.innerHTML = '';
+            const deleted = Object.entries(masterEmployees).filter(([id, e]) => e.deleted);
+            if(!deleted.length) { document.getElementById('emptyRecycleBin').classList.remove('hidden'); return; }
+            document.getElementById('emptyRecycleBin').classList.add('hidden');
+            deleted.forEach(([id, e]) => {
+                list.innerHTML += `<div class="flex justify-between items-center p-3 bg-red-50 border rounded-lg"><div><p class="font-bold">${e.name}</p></div><button onclick="deleteEmployee('${id}')" class="bg-green-600 text-white px-3 py-1 rounded shadow">${t('btn_restore')}</button></div>`;
+            });
+        };
+
+        window.toggleModal = function(id, show) { document.getElementById(id).classList[show?'remove':'add']('hidden'); document.body.style.overflow = show?'hidden':''; };
+
+        // Reports
+        window.adjustRepYear = function(delta) {
+            const inp = document.getElementById('repYearInput');
+            inp.value = (parseInt(inp.value) || new Date().getFullYear()) + delta;
+            generateReport(document.querySelector('#monthlyReportOverlay .rep-type-active')?.dataset.type || 'monthly');
+        };
+
+        window.openReportModal = function() {
+            document.getElementById('repYearInput').value = new Date().getFullYear();
+            toggleModal('monthlyReportOverlay', true);
+            generateReport('monthly');
+        };
+        window.generateReport = function(type) {
+            const year = document.getElementById('repYearInput').value || new Date().getFullYear();
+            const month = document.getElementById('repMonthSelect').value || String(new Date().getMonth()+1).padStart(2,'0');
+            const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = '';
+            document.getElementById('reportTitleDisplay').innerText = type === 'monthly' ? `${t('monthly_report')} (${year}-${month})` : `${t('annual_report')} (${year})`;
+
+            const months = type === 'monthly' ? [month] : ['01','02','03','04','05','06','07','08','09','10','11','12'];
+            const data = {};
+            Object.keys(masterEmployees).forEach(id => data[id] = { ...masterEmployees[id], p:0, a:0, v:0, h:0, s:0, ot:0, del:0 });
+
+            months.forEach(m => {
+                const recs = localRecords[`${year}_${m}`] || {};
+                Object.keys(recs).forEach(empId => {
+                    if(!data[empId]) return;
+                    Object.values(recs[empId]).forEach(d => {
+                        if(d.status==='present') data[empId].p++; if(d.status==='absent') data[empId].a++; if(d.status==='vacation') data[empId].v++;
+                        if(d.status==='holiday') data[empId].h++; if(d.status==='sunday') data[empId].s++;
+                        data[empId].ot += parseFloat(d.overtime)||0; data[empId].del += parseFloat(d.shortage)||0;
+                    });
+                });
+            });
+
+            Object.values(data).forEach(d => {
+                if (userRole === 'shift_b_manager' && d.shift !== 'shift_B') return;
+                tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-bold">${d.deleted?`<del class="text-red-500">${d.name}</del>`:d.name}</td><td class="p-3 text-center text-green-600">${d.p}</td><td class="p-3 text-center text-red-600">${d.a}</td><td class="p-3 text-center text-yellow-600">${d.v}</td><td class="p-3 text-center text-purple-600">${d.h}</td><td class="p-3 text-center text-cyan-600">${d.s}</td><td class="p-3 text-center">${d.ot}</td><td class="p-3 text-center text-red-500">${Math.abs(d.del)}</td></tr>`;
+            });
+        };
+
+        window.exportReportToCSV = function() {
+            var rows = document.querySelectorAll('#reportTableBody tr');
+            if (!rows.length) { showToast('No data to export', 'error'); return; }
+            var headers = [].slice.call(document.querySelectorAll('#monthlyReportOverlay thead th')).map(function(th){return '"'+th.innerText+'"';}).join(',');
+            var lines = [headers];
+            rows.forEach(function(tr){
+                lines.push([].slice.call(tr.querySelectorAll('td')).map(function(td){return '"'+td.innerText.replace(/"/g,'""')+'"';}).join(','));
+            });
+            var title = (document.getElementById('reportTitleDisplay').innerText||'report').replace(/[^a-z0-9]/gi,'_');
+            var sep = String.fromCharCode(10);
+            var blob = new Blob([lines.join(sep)], {type:'text/csv;charset=utf-8;'});
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = title + '.csv';
+            a.click(); URL.revokeObjectURL(url); a.remove();
+        };
+
+        // Summary View
+        window.showEmployeeSummary = function(id) {
+            const e = masterEmployees[id]; if(!e) return;
+            const c = document.getElementById('employeeStatsCard'); c.classList.remove('hidden');
+            let p=0, a=0, v=0, ot=0, del=0;
+            Object.values(currentMonthData[id]||{}).forEach(d=>{ if(d.status==='present')p++; if(d.status==='absent')a++; if(d.status==='vacation')v++; ot+=parseFloat(d.overtime)||0; del+=parseFloat(d.shortage)||0; });
+            c.innerHTML = `<div class="flex justify-between items-center"><div><h3 class="font-bold text-xl text-blue-900">${t('sum_title')}: ${e.name}</h3></div><div class="flex gap-4"><div class="text-center"><span class="block text-xs text-green-500">${t('th_present')}</span>${p}</div><div class="text-center"><span class="block text-xs text-red-500">${t('th_absent')}</span>${a}</div><div class="text-center"><span class="block text-xs text-blue-500">${t('th_overtime')}</span>${ot}</div><button onclick="document.getElementById('employeeStatsCard').classList.add('hidden')" class="px-2 bg-gray-200 rounded">×</button></div></div>`;
+        };
+
+        // Backup / Restore
+        window.exportBackup = function() {
+            const dbDump = { users: localUsers, employees: masterEmployees, records: localRecords, logs: localLogs, settings: globalSettings };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbDump));
+            const dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", `shifttrack_backup_${Date.now()}.json`); dl.click(); dl.remove();
+        };
+
+        window.restoreBackup = function(inp) {
+            const file = inp.files[0]; if(!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.employees && confirm(t('msg_confirm_restore') || "Restore data? Current data will be lost.")) {
+                        StorageDB.set('st_users', data.users || DEFAULT_USERS);
+                        StorageDB.set('st_employees', data.employees);
+                        StorageDB.set('st_records', data.records || {});
+                        StorageDB.set('st_logs', data.logs || []);
+                        StorageDB.set('st_settings', data.settings || {});
+                        alert("Restored! Reloading."); location.reload();
+                    }
+                } catch(err) { alert("Invalid File"); }
+            };
+            reader.readAsText(file);
+        };
+
+        // User Management
+        window.openUserMgmt = function() { toggleModal('umOverlay', true); renderUsers(); };
+        function renderUsers() {
+            const list = document.getElementById('umList'); list.innerHTML = '';
+            Object.entries(localUsers).forEach(([uid, u]) => {
+                list.innerHTML += `<div class="um-card"><div class="um-av bg-blue-500 text-white">👤</div><div style="flex:1"><b>${u.label}</b><br><small>${t('um_role_' + u.role.split('_')[0]) || u.role}</small></div><div><button onclick="deleteUser('${uid}')" class="text-red-500 border rounded px-2">${t('th_delete')}</button></div></div>`;
+            });
+        }
+        window.umAddUser = async function() {
+            const label = document.getElementById('umName').value, code = document.getElementById('umCode').value, role = document.getElementById('umRole').value, shift = document.getElementById('umShift').value;
+            if(!label || code.length<4) return alert("Invalid Name or Code < 4");
+            localUsers['u_'+Date.now()] = { hash: await sha256(code), role, shift, label, active:true };
+            StorageDB.set('st_users', localUsers); renderUsers(); showToast(t('um_add') + " ✓", "success");
+        };
+        window.deleteUser = function(uid) { if(confirm(t('um_confirm_del'))) { delete localUsers[uid]; StorageDB.set('st_users', localUsers); renderUsers(); } };
+
+        window.umTogglePwd = function(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        };
+
+        window.umRoleChange = function() {
+            const role = document.getElementById('umRole').value;
+            const wrap = document.getElementById('umShiftWrap');
+            if (wrap) wrap.style.display = role === 'shift_manager' ? '' : 'none';
+        };
+
+        // Toast Helper
+        function showToast(msg, type="info", dur=3000) {
+            const c = document.getElementById('toastContainer'); if(!c) return;
+            const tEl = document.createElement('div'); tEl.className = `toast-item toast-${type}`; tEl.style.setProperty('--toast-duration', dur+'ms');
+            tEl.innerHTML = `<span>${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+            c.appendChild(tEl); setTimeout(()=>tEl.remove(), dur);
+        }
+
+        changeLanguage(currentLang);
+    </script>
+</body>
+</html>
